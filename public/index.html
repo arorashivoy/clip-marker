@@ -226,6 +226,10 @@
       <input class="short" id="editOffset" inputmode="numeric" autocomplete="off" aria-label="Time into the stream">
       <button class="btn small" data-shift="5">+5 s</button>
     </div>
+    <div class="row" style="align-items:flex-start">
+      <label class="grow" for="editNoteText">Note for Claude: how to edit this clip<br><small style="color:var(--muted)">Edit instructions only, for example "Cut the intro, add slow motion". No links or code.</small></label>
+    </div>
+    <textarea id="editNoteText" maxlength="280" rows="3" placeholder="How must Claude edit this clip?" style="width:100%;box-sizing:border-box"></textarea>
     <div class="row"><span class="grow"></span><button class="btn primary" id="editSave">Save the marker</button></div>
   </div>
 </dialog>
@@ -596,6 +600,7 @@ function openEditMarker(id) {
   $('#editCategories').innerHTML = (game?.terms || []).map((t) => `<option value="${esc(t.label)}">`).join('');
   $('#editCategory').value = m.category;
   $('#editOffset').value = m.offset;
+  $('#editNoteText').value = (m.kind === 'end' ? state.markers.find((x) => x.rangeId === m.rangeId && x.kind === 'start') : m)?.note || '';
   $('#editMarker').showModal();
   $('#editOffset').focus();
 }
@@ -605,7 +610,7 @@ async function saveEditMarker() {
   if (!category) return toast('Type a category.');
   if (parseClock($('#editOffset').value) === null) return toast('Type the time as h:mm:ss, for example 1:02:03.');
   try {
-    await api('PATCH', '/api/mark', { id: editId, category, offset: $('#editOffset').value.trim() });
+    await api('PATCH', '/api/mark', { id: editId, category, offset: $('#editOffset').value.trim(), note: $('#editNoteText').value });
     $('#editMarker').close();
     await load();
     toast('The marker is saved.', true);
