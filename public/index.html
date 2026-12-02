@@ -406,7 +406,7 @@ $('#url').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.target
 // voice-shared.js chooses the microphone and finds the commands.
 
 const VS = window.VoiceShared;
-const voice = { on: false, busy: false, model: null, rec: null, audio: null, stream: null, node: null, lock: null, key: null, commands: [], t0: 0 };
+const voice = { on: false, busy: false, model: null, rec: null, audio: null, stream: null, node: null, key: null, commands: [], t0: 0 };
 const track = VS.tracker(() => voice.commands);
 
 function voiceLine(html) { $('#voiceLine').innerHTML = html; }
@@ -504,18 +504,24 @@ function stopVoice() {
   voice.node?.disconnect();
   voice.rec?.remove();
   voice.audio?.close();
-  voice.lock?.release().catch(() => {});
-  Object.assign(voice, { stream: null, node: null, rec: null, audio: null, lock: null, key: null });
+  Object.assign(voice, { stream: null, node: null, rec: null, audio: null, key: null });
   track.reset();
   voiceLine('');
 }
 
-// A phone stops the microphone when the screen goes off. Keep the screen on while Voice is on.
+// Keep the screen on while this page is open. A phone also stops the microphone when the screen goes off.
+let wakeLock = null;
 async function keepAwake() {
-  if (!voice.on || document.hidden) return;
-  try { voice.lock = await navigator.wakeLock?.request('screen'); } catch { /* the device does not allow it */ }
+  if (document.hidden || wakeLock) return;
+  try {
+    wakeLock = await navigator.wakeLock?.request('screen');
+    wakeLock?.addEventListener('release', () => { wakeLock = null; });
+  } catch { wakeLock = null; /* the device does not allow it */ }
 }
 document.addEventListener('visibilitychange', keepAwake);
+// Some browsers need a user action before they give the lock.
+document.addEventListener('pointerdown', keepAwake);
+keepAwake();
 
 async function toggleVoice(on) {
   if (voice.busy) return;
