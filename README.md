@@ -12,7 +12,7 @@ no Google account. A different tool can read the marker file later and cut the c
 
 ## The service on the Pi
 
-- The systemd user unit `clip-marker.service` runs the app on port 8095. The copy is `systemd/clip-marker.service`.
+- The systemd user unit `clip-marker.service` runs the app on port 8095. The unit file is `systemd/clip-marker.service`. `~/.config/systemd/user` has a link to it.
 - To restart it after a code change, run `systemctl --user restart clip-marker.service`.
 - The Pi dashboard lists the app as "Clip Marker" (`~/projects/rpi-dashboard/apps.json`).
 - The Cloudflare route is `clips.arorashivoy.win` in `~/.cloudflared/rpi-dashboard.yml`. The app has no
